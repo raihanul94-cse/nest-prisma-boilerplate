@@ -1,0 +1,29 @@
+version: '3.9'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    container_name: nest-prisma-boilerplate-api-prod
+    ports:
+      - '3000:3000'
+    env_file:
+      - .env.prod
+    depends_on:
+      - postgres
+    restart: always
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: nest-prisma-boilerplate-postgres-prod
+    environment:
+      POSTGRES_USER: prod_user
+      POSTGRES_PASSWORD: strong_prod_password
+      POSTGRES_DB: nest_prisma_boilerplate_prod
+    volumes:
+      - pg_prod_data:/var/lib/postgresql/data
+    restart: always
+
+volumes:
+  pg_prod_data:

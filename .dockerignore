@@ -1,0 +1,33 @@
+# Dependencies
+node_modules
+
+# Build output
+dist
+coverage
+
+# Prisma generated
+generated
+
+# Environment files (runtime only)
+.env
+.env.*
+!.env.example
+
+# Git
+.git
+.gitignore
+
+# Docker files (not needed inside image)
+Dockerfile*
+docker-compose*.yml
+
+# Editor / OS
+.vscode
+.idea
+.DS_Store
+
+# Tests & logs
+test
+**/*.spec.ts
+logs
+*.log

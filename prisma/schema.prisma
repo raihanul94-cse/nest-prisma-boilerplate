@@ -1,0 +1,137 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Status {
+  ACTIVE   @map("active")
+  INACTIVE @map("inactive")
+}
+
+enum DomainType {
+  SUBDOMAIN     @map("subdomain")
+  CUSTOM_DOMAIN @map("custom_domain")
+}
+
+// =====================
+// USER
+// =====================
+model user {
+  id                String    @id @default(uuid())
+  first_name        String    @db.VarChar(128)
+  last_name         String    @db.VarChar(128)
+  email             String    @unique @db.VarChar(256)
+  phone             String?   @db.VarChar(32)
+  password          String    @db.VarChar(256)
+  image             String?   @db.VarChar(512)
+  date_of_birth     DateTime? @db.Date
+  current_address   String?   @db.VarChar(256)
+  permanent_address String?   @db.VarChar(256)
+  status            Status    @default(ACTIVE)
+
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  is_deleted Boolean   @default(false)
+  deleted_at DateTime?
+  deleted_by String?
+
+  user_roles       user_role[]
+  sessions         auth_session[]
+}
+
+// =====================
+// ROLE
+// =====================
+model role {
+  id           String  @id @default(uuid())
+  name         String  @unique @db.VarChar(128)
+  display_name String? @db.VarChar(128)
+  description  String? @db.VarChar(256)
+  custom       Boolean @default(true)
+  editable     Boolean @default(true)
+
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  is_deleted Boolean   @default(false)
+  deleted_at DateTime?
+  deleted_by String?
+
+  user_roles       user_role[]
+  role_permissions role_permission[]
+}
+
+// =====================
+// USER_ROLE
+// =====================
+model user_role {
+  id String @id @default(uuid())
+
+  user    user   @relation(fields: [user_id], references: [id])
+  user_id String
+
+  role    role   @relation(fields: [role_id], references: [id])
+  role_id String
+
+
+  @@unique([user_id, role_id])
+}
+
+// =====================
+// PERMISSION
+// =====================
+model permission {
+  id           String  @id @default(uuid())
+  name         String  @unique
+  display_name String? @db.VarChar(128)
+  description  String? @db.VarChar(256)
+  module       String? @db.VarChar(128)
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  role_permissions role_permission[]
+}
+
+// =====================
+// ROLE_PERMISSION
+// =====================
+model role_permission {
+  id String @id @default(uuid())
+
+  role    role   @relation(fields: [role_id], references: [id])
+  role_id String
+
+  permission    permission @relation(fields: [permission_id], references: [id])
+  permission_id String
+
+
+  @@unique([role_id, permission_id])
+}
+
+// =====================
+// AUTH_SESSION
+// =====================
+model auth_session {
+  id            String  @id @default(uuid())
+  refresh_token String  @db.Text
+  user_agent    String? @db.Text
+  ip_address    String? @db.VarChar(45)
+
+  user    user   @relation(fields: [user_id], references: [id])
+  user_id String
+
+  created_at DateTime @default(now())
+  expires_at DateTime
+
+  @@unique([refresh_token])
+}
+

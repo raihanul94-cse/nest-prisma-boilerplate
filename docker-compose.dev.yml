@@ -1,0 +1,55 @@
+version: '3.9'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: nest-prisma-boilerplate-api-dev
+    ports:
+      - '3000:3000'
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+    env_file:
+      - .env.dev
+    depends_on:
+      - postgres
+    restart: unless-stopped
+    networks:
+      - nest_prisma_boilerplate_pg_network
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: nest-prisma-boilerplate-postgres-dev
+    environment:
+      POSTGRES_USER: dev_user
+      POSTGRES_PASSWORD: dev_password
+      POSTGRES_DB: nest_prisma_boilerplate_dev
+    volumes:
+      - pg_dev_data:/var/lib/postgresql/data
+    ports:
+      - '5432:5432'
+    restart: unless-stopped
+    networks:
+      - nest_prisma_boilerplate_pg_network
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: nest-prisma-boilerplate-pgadmin-dev
+    environment:
+      PGADMIN_DEFAULT_EMAIL: raihanul176@gmail.com
+      PGADMIN_DEFAULT_PASSWORD: password123
+    ports:
+      - '8080:80'
+    networks:
+      - nest_prisma_boilerplate_pg_network
+    depends_on:
+      - postgres
+
+volumes:
+  pg_dev_data:
+
+networks:
+  nest_prisma_boilerplate_pg_network:
+    driver: bridge
